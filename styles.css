@@ -1414,3 +1414,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-gold); o
     .case-big { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .vs-bar::before { animation: none; } }
+
+/* Brands strip + 8-card services grid (Dec 2026) */
+.brands { padding: 36px 0 30px; background: var(--bg-soft); border-bottom: 1px solid var(--border-color); }
+.brands-title { text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 18px; }
+.brands-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding: 0; margin: 0; }
+.brands-list li { font-size: 15px; font-weight: 700; letter-spacing: .01em; color: var(--text-primary); padding: 9px 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-elevated); }
+.brands-list li.brands-indie { font-weight: 600; color: #111827; background: linear-gradient(120deg, #f4c06a, #fef3c7); border-color: transparent; }
+.brands-note { text-align: center; font-size: 11px; color: var(--text-secondary); opacity: .75; margin-top: 14px; }
+@media (min-width: 1001px) { .features-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; } }
+.feature-new .feature-icon { background: linear-gradient(120deg, #f4c06a, #fef3c7); }
+.feature-new .feature-icon-glyph { color: #111827; }
+@media (max-width: 600px) { .brands-list li { font-size: 13px; padding: 7px 12px; } }
