@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
-        document.querySelectorAll('.figure-card, .feature-card, .value-card, .testimonies-card, .testimonies-histogram, .perf-kpi-card')
+        document.querySelectorAll('.figure-card, .feature-card, .value-card, .testimonies-card, .testimonies-histogram, .case-card, .proof-card, .vs-row')
             .forEach(el => {
                 const siblings = Array.from(el.parentElement.children).filter(c => c.className === el.className);
                 const delay = Math.min(siblings.indexOf(el), 5) * 0.08;
