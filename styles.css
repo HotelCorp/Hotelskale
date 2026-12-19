@@ -1324,3 +1324,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-gold); o
     .dashboard-metric-row { grid-template-columns: 1fr; }
     :root { --section-padding: 64px; }
 }
+
+/* Logo is a JPEG on a white background: inverting it in dark mode turned it into
+   a solid white box. Show it as-is on a small rounded light badge instead. */
+.logo-img, [data-theme="light"] .logo-img, .footer-logo-img {
+    filter: none !important;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 4px 6px;
+}
+.logo-img { height: 56px; }
+.footer-logo-img { height: 72px; width: auto; display: block; }
+@media (max-width: 600px) { .logo-img { height: 46px; } }
