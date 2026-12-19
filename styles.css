@@ -354,8 +354,7 @@ body[data-theme="light"] .theme-toggle-icon {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to bottom, rgba(2, 6, 23, 0.3), rgba(2, 6, 23, 0.95)),
-        url("hotel-skale-hero.jpg") center / cover no-repeat;
+        linear-gradient(to bottom, rgba(2, 6, 23, 0.3), rgba(2, 6, 23, 0.95));
     opacity: 0.7;
     mix-blend-mode: screen;
     pointer-events: none;
@@ -363,8 +362,7 @@ body[data-theme="light"] .theme-toggle-icon {
 
 body[data-theme="light"] .hero-media-image {
     background:
-        linear-gradient(to bottom, rgba(249, 250, 251, 0.2), rgba(249, 250, 251, 0.95)),
-        url("hotel-skale-hero.jpg") center / cover no-repeat;
+        linear-gradient(to bottom, rgba(249, 250, 251, 0.2), rgba(249, 250, 251, 0.95));
     mix-blend-mode: multiply;
     opacity: 0.8;
 }
@@ -1254,4 +1252,75 @@ body[data-theme="dark"] .footer-logo-img {
   .cta-title {
     font-size: 28px;
   }
+}
+
+
+/* ===== Fixes Dec 2026 ===== */
+/* Hero always sits on a dark background: keep its text light in both themes */
+.hero .hero-title { color: #f8fafc; }
+.hero .hero-description { color: rgba(226, 232, 240, 0.82); }
+.hero .hero-pill-row { color: rgba(226, 232, 240, 0.8); }
+
+/* Skip link + visible keyboard focus */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 2000; background: var(--accent-gold); color: #111827; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; }
+
+/* Footer contact links on their own lines */
+.footer-email { display: flex; flex-direction: column; gap: 6px; }
+
+/* CTA buttons */
+.cta-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 28px; }
+
+/* Mobile menu toggle is now a real button */
+.mobile-menu-toggle { background: none; border: 0; padding: 8px; }
+.mobile-menu-toggle.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.mobile-menu-toggle.active span:nth-child(2) { opacity: 0; }
+.mobile-menu-toggle.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 900px) {
+    .mobile-menu-toggle { display: flex; }
+    .nav-menu {
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 0;
+        background: var(--bg-elevated); border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 20px 40px rgba(0,0,0,.25);
+        padding: 8px 24px 16px;
+        display: none;
+    }
+    .nav-menu.active { display: flex; }
+    .nav-menu li a { display: block; padding: 14px 0; }
+    .navbar { position: fixed; }
+}
+
+/* Long pill text and wide blocks must not push the page sideways on phones */
+@media (max-width: 600px) {
+    .hero-title { font-size: 40px; }
+    .hero-pill-row span { white-space: normal; }
+    .histogram-bars { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Case study + chart stack on tablets/phones instead of overflowing */
+@media (max-width: 900px) {
+    .testimonies-content { grid-template-columns: 1fr; }
+    .testimonies-histogram { min-width: 0; max-width: none; width: 100%; }
+}
+@media (max-width: 600px) {
+    .testimonies-histogram { padding: 22px 16px 16px; }
+}
+
+/* Grids collapse properly on smaller screens */
+@media (max-width: 1000px) {
+    .figures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .figures-grid, .features-grid, .values-grid { grid-template-columns: 1fr; }
+    .dashboard-metric-row { grid-template-columns: 1fr; }
+    :root { --section-padding: 64px; }
 }

@@ -32,8 +32,10 @@ document.addEventListener('DOMContentLoaded', function () {
     /* MOBILE MENU */
     if (mobileMenuToggle && navMenu) {
         mobileMenuToggle.addEventListener('click', function () {
-            navMenu.classList.toggle('active');
-            mobileMenuToggle.classList.toggle('active');
+            const open = navMenu.classList.toggle('active');
+            mobileMenuToggle.classList.toggle('active', open);
+            mobileMenuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            mobileMenuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
         });
     }
 
@@ -59,6 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (navMenu && navMenu.classList.contains('active')) {
                 navMenu.classList.remove('active');
                 mobileMenuToggle.classList.remove('active');
+                mobileMenuToggle.setAttribute('aria-expanded', 'false');
             }
         });
     });
@@ -69,12 +72,13 @@ document.addEventListener('DOMContentLoaded', function () {
     function applyTheme(theme) {
         const normalized = theme === 'light' ? 'light' : 'dark';
         body.setAttribute('data-theme', normalized);
-        localStorage.setItem(THEME_KEY, normalized);
+        try { localStorage.setItem(THEME_KEY, normalized); } catch (e) { /* storage blocked */ }
     }
 
     // Initial theme: saved preference or prefers-color-scheme
     (function initTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* storage blocked */ }
         if (saved === 'light' || saved === 'dark') {
             applyTheme(saved);
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -92,30 +96,34 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    /* SIMPLE FADE/SLIDE ANIMATIONS ON SCROLL */
-    const observerOptions = {
-        threshold: 0.18,
-        rootMargin: '0px 0px -80px 0px'
-    };
+    /* FOOTER YEAR */
+    document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
-    const revealObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
+    /* SIMPLE FADE/SLIDE ANIMATIONS ON SCROLL
+       Stagger only within each group of siblings, so cards lower on the page
+       don't wait seconds to appear. Skipped for reduced-motion users. */
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
-    document.querySelectorAll('.figure-card, .feature-card, .step-item, .testimonies-card, .testimonies-histogram, .performance-metrics-item')
-        .forEach((el, index) => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(22px)';
-            const delay = index * 0.08;
-            el.style.transition =
-                `opacity 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) ${delay}s, ` +
-                `transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) ${delay}s`;
-            revealObserver.observe(el);
-        });
+        document.querySelectorAll('.figure-card, .feature-card, .value-card, .testimonies-card, .testimonies-histogram, .perf-kpi-card')
+            .forEach(el => {
+                const siblings = Array.from(el.parentElement.children).filter(c => c.className === el.className);
+                const delay = Math.min(siblings.indexOf(el), 5) * 0.08;
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(22px)';
+                el.style.transition =
+                    `opacity 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) ${delay}s, ` +
+                    `transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) ${delay}s`;
+                revealObserver.observe(el);
+            });
+    }
 });
