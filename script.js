@@ -126,4 +126,95 @@ document.addEventListener('DOMContentLoaded', function () {
                 revealObserver.observe(el);
             });
     }
+
+    /* SCREENSHOT VIEWER
+       Opens proof screenshots in an on-page viewer instead of a new tab, so
+       visitors (especially on phones / WhatsApp's browser) can always get back.
+       Closes on the X, a tap outside the image, Escape, or the phone's Back button. */
+    const proofLinks = Array.from(document.querySelectorAll('.proof-card a'));
+    if (proofLinks.length) {
+        const box = document.createElement('div');
+        box.className = 'lightbox';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.setAttribute('aria-label', 'Screenshot viewer');
+        box.hidden = true;
+        box.innerHTML =
+            '<button type="button" class="lightbox-close" aria-label="Close">&times;</button>' +
+            '<button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous screenshot">&#8249;</button>' +
+            '<figure class="lightbox-figure"><img alt=""><figcaption></figcaption></figure>' +
+            '<button type="button" class="lightbox-nav lightbox-next" aria-label="Next screenshot">&#8250;</button>';
+        document.body.appendChild(box);
+
+        const img = box.querySelector('img');
+        const cap = box.querySelector('figcaption');
+        const closeBtn = box.querySelector('.lightbox-close');
+        let current = -1;
+        let lastFocus = null;
+        let pushedState = false;
+
+        const show = i => {
+            current = (i + proofLinks.length) % proofLinks.length;
+            const link = proofLinks[current];
+            const thumb = link.querySelector('img');
+            const caption = link.closest('figure').querySelector('figcaption');
+            img.src = link.getAttribute('href');
+            img.alt = thumb ? thumb.alt : '';
+            cap.innerHTML = caption ? caption.innerHTML : '';
+        };
+
+        const open = i => {
+            lastFocus = document.activeElement;
+            show(i);
+            box.hidden = false;
+            document.body.classList.add('lightbox-open');
+            try { history.pushState({ lightbox: true }, ''); pushedState = true; } catch (e) { pushedState = false; }
+            closeBtn.focus();
+        };
+
+        const hide = () => {
+            if (box.hidden) return;
+            box.hidden = true;
+            img.removeAttribute('src');
+            document.body.classList.remove('lightbox-open');
+            if (lastFocus) lastFocus.focus();
+        };
+
+        // Closing via X / backdrop / Escape also pops the history entry we added,
+        // so the Back button isn't left pointing at a closed viewer.
+        const close = () => {
+            if (box.hidden) return;
+            if (pushedState && history.state && history.state.lightbox) { pushedState = false; history.back(); }
+            else hide();
+        };
+
+        window.addEventListener('popstate', () => { pushedState = false; hide(); });
+
+        proofLinks.forEach((link, i) => {
+            link.addEventListener('click', e => { e.preventDefault(); open(i); });
+        });
+
+        closeBtn.addEventListener('click', close);
+        box.querySelector('.lightbox-prev').addEventListener('click', e => { e.stopPropagation(); show(current - 1); });
+        box.querySelector('.lightbox-next').addEventListener('click', e => { e.stopPropagation(); show(current + 1); });
+        box.addEventListener('click', e => { if (e.target === box || e.target.classList.contains('lightbox-figure')) close(); });
+
+        document.addEventListener('keydown', e => {
+            if (box.hidden) return;
+            if (e.key === 'Escape') close();
+            else if (e.key === 'ArrowLeft') show(current - 1);
+            else if (e.key === 'ArrowRight') show(current + 1);
+            else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+        });
+
+        // Swipe left/right on phones to move between screenshots.
+        let touchX = null;
+        box.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+        box.addEventListener('touchend', e => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+        });
+    }
 });
